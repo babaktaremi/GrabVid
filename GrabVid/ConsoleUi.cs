@@ -37,6 +37,25 @@ internal static class ConsoleUi
         }
     }
 
+    public static string? AskForCookieFile()
+    {
+        while (true)
+        {
+            var path = AnsiConsole.Prompt(
+                new TextPrompt<string>(
+                    "[bold]Enter cookie file path[/] [grey](optional — press Enter to skip)\n  Tip: use the [link]Get cookies.txt LOCALLY[/] Chrome extension to export your cookies:[/]")
+                    .AllowEmpty()).Trim();
+
+            if (string.IsNullOrEmpty(path))
+                return null;
+
+            if (File.Exists(path))
+                return path;
+
+            AnsiConsole.MarkupLine($"[red]File not found:[/] {Markup.Escape(path)} — please check the path and try again.");
+        }
+    }
+
     public static void ShowValidating()
     {
         AnsiConsole.MarkupLine("[grey]Validating URL with yt-dlp...[/]");

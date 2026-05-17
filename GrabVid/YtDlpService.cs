@@ -129,7 +129,7 @@ internal sealed class YtDlpService
         catch { return false; }
     }
 
-    public async Task<(bool success, string json, string error)> FetchMetadataAsync(string url)
+    public async Task<(bool success, string json, string error)> FetchMetadataAsync(string url, string? cookieFilePath = null)
     {
         using var p = new Process();
         p.StartInfo = new ProcessStartInfo
@@ -141,6 +141,11 @@ internal sealed class YtDlpService
             CreateNoWindow = true
         };
         p.StartInfo.ArgumentList.Add("--dump-json");
+        if (!string.IsNullOrEmpty(cookieFilePath))
+        {
+            p.StartInfo.ArgumentList.Add("--cookies");
+            p.StartInfo.ArgumentList.Add(cookieFilePath);
+        }
         p.StartInfo.ArgumentList.Add(url);
 
         try
@@ -157,7 +162,7 @@ internal sealed class YtDlpService
         }
     }
 
-    public async Task<(bool success, string error)> ValidateUrlAsync(string url)
+    public async Task<(bool success, string error)> ValidateUrlAsync(string url,string? cookieFilePath=null)
     {
         using var p = new Process();
         p.StartInfo = new ProcessStartInfo
@@ -169,6 +174,13 @@ internal sealed class YtDlpService
             CreateNoWindow = true
         };
         p.StartInfo.ArgumentList.Add("--simulate");
+
+        if (!string.IsNullOrWhiteSpace(cookieFilePath))
+        {
+            p.StartInfo.ArgumentList.Add("--cookies");
+            p.StartInfo.ArgumentList.Add(cookieFilePath);
+        }
+        
         p.StartInfo.ArgumentList.Add(url);
 
         try
@@ -185,7 +197,7 @@ internal sealed class YtDlpService
     }
 
     public async Task<(bool success, string error)> DownloadAsync(
-        string url, string destination, Action<string> onOutputLine)
+        string url, string destination, Action<string> onOutputLine, string? cookieFilePath = null)
     {
         using var p = new Process();
         p.StartInfo = new ProcessStartInfo
@@ -200,6 +212,11 @@ internal sealed class YtDlpService
         p.StartInfo.ArgumentList.Add(destination);
         p.StartInfo.ArgumentList.Add("--progress");
         p.StartInfo.ArgumentList.Add("--newline");
+        if (!string.IsNullOrEmpty(cookieFilePath))
+        {
+            p.StartInfo.ArgumentList.Add("--cookies");
+            p.StartInfo.ArgumentList.Add(cookieFilePath);
+        }
         p.StartInfo.ArgumentList.Add(url);
 
         try

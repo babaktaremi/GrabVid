@@ -3,7 +3,7 @@ using Spectre.Console;
 
 var ytDlp = new YtDlpService();
 
-// ── 1. yt-dlp prerequisite check ─────────────────────────────────────────────
+
 if (!ytDlp.CheckInstalled())
 {
     if (!ConsoleUi.AskInstallPermission())
@@ -23,14 +23,19 @@ if (!ytDlp.CheckInstalled())
     AnsiConsole.MarkupLine("[green]yt-dlp installed successfully![/]");
 }
 
-// ── 2. URL input + validation ─────────────────────────────────────────────────
+
 string url;
+
+string cookieFilePath;
+
+
 while (true)
 {
+    cookieFilePath = ConsoleUi.AskForCookieFile() ?? string.Empty;
     url = ConsoleUi.AskForUrl();
     ConsoleUi.ShowValidating();
 
-    var (valid, validationError) = await ytDlp.ValidateUrlAsync(url);
+    var (valid, validationError) = await ytDlp.ValidateUrlAsync(url,cookieFilePath);
     if (valid) break;
 
     ConsoleUi.ShowError(string.IsNullOrWhiteSpace(validationError)
@@ -39,8 +44,9 @@ while (true)
     AnsiConsole.MarkupLine("[grey]Please try a different URL.[/]");
 }
 
-// ── 3. Metadata fetch + display ───────────────────────────────────────────────
-var (metaOk, metaJson, metaError) = await ytDlp.FetchMetadataAsync(url);
+
+
+var (metaOk, metaJson, metaError) = await ytDlp.FetchMetadataAsync(url, cookieFilePath);
 if (!metaOk)
 {
     ConsoleUi.ShowError($"Could not fetch metadata: {metaError}");
@@ -60,7 +66,7 @@ catch (Exception ex)
 
 ConsoleUi.DisplayMetadata(metadata);
 
-// ── 4. Destination selection ──────────────────────────────────────────────────
+
 string destination;
 while (true)
 {
@@ -68,10 +74,10 @@ while (true)
     if (ConsoleUi.ConfirmDestination(destination)) break;
 }
 
-// ── 5. Download ───────────────────────────────────────────────────────────────
+
 int exitCode = 0;
 await ConsoleUi.ShowDownloadProgressAsync(
-    async onOutputLine => await ytDlp.DownloadAsync(url, destination, onOutputLine),
+    async onOutputLine => await ytDlp.DownloadAsync(url, destination, onOutputLine, cookieFilePath),
     (success, error) =>
     {
         if (success)
